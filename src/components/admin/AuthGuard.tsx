@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const [authenticated, setAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -21,17 +20,19 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           setAuthenticated(true);
         } else {
-          router.push("/admin/login");
+          window.location.href = "/admin/login";
         }
       })
-      .catch(() => router.push("/admin/login"))
+      .catch(() => {
+        window.location.href = "/admin/login";
+      })
       .finally(() => setLoading(false));
-  }, [pathname, router]);
+  }, [pathname]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-500">Loading...</p>
+        <p className="text-gray-500">加载中...</p>
       </div>
     );
   }
