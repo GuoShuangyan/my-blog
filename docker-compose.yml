@@ -1,0 +1,26 @@
+services:
+  blog:
+    image: my-blog:latest
+    container_name: my-blog
+    restart: always
+    ports:
+      - "80:3000"
+    environment:
+      - DATABASE_URL=file:/app/data/blog.db
+      - JWT_SECRET=change-this-to-a-very-long-random-string-32chars
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=changeme
+    volumes:
+      - blog-data:/app/data
+      - blog-uploads:/app/public/uploads
+    networks:
+      blog-net:
+        ipv4_address: 192.168.100.23
+
+networks:
+  blog-net:
+    external: true
+
+volumes:
+  blog-data:
+  blog-uploads:
