@@ -126,7 +126,38 @@ export default function EditPostPage({ params }: { params: Promise<{ id: string 
             </select>
           </div>
         </div>
-        <MarkdownEditor value={content} onChange={setContent} />
+        {type === "video" ? (
+          <div className="space-y-3">
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">视频来源</label>
+              <input
+                type="text" placeholder="粘贴视频链接（YouTube、Bilibili）或从媒体库选择已上传的视频"
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-200"
+              />
+            </div>
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">或上传本地视频</label>
+              <input type="file" accept="video/*" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const formData = new FormData();
+                formData.append("file", file);
+                const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+                if (res.ok) {
+                  const media = await res.json();
+                  setContent(media.url);
+                }
+              }} />
+            </div>
+            {content && (
+              <p className="text-sm text-gray-500">当前视频: {content}</p>
+            )}
+          </div>
+        ) : (
+          <MarkdownEditor value={content} onChange={setContent} />
+        )}
         <div className="flex gap-3">
           <button onClick={() => handleSubmit("published")} disabled={saving || !title}
             className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">

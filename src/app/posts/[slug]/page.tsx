@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Header } from "@/components/front/Header";
 import { MarkdownContent } from "@/components/front/MarkdownContent";
+import { VideoPlayer } from "@/components/front/VideoPlayer";
 
 export default async function PostPage({
   params,
@@ -61,7 +62,11 @@ export default async function PostPage({
               </div>
             )}
           </div>
-          <MarkdownContent content={post.content} />
+          {post.type === "video" && post.content ? (
+            <VideoPlayer url={post.content} />
+          ) : (
+            <MarkdownContent content={post.content} />
+          )}
         </article>
         <div className="mt-12 pt-8 border-t border-brown/10">
           <Link href="/" className="text-gold hover:underline">
