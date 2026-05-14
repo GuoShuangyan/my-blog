@@ -1,0 +1,114 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+
+interface Tag { id: number; name: string; }
+interface Category { id: number; name: string; }
+
+export default function NewPostPage() {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [excerpt, setExcerpt] = useState("");
+  const [coverImage, setCoverImage] = useState("");
+  const [type, setType] = useState("article");
+  const [status, setStatus] = useState("draft");
+  const [selectedTags, setSelectedTags] = useState<number[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/tags").then((r) => r.json()).then(setTags);
+    fetch("/api/categories").then((r) => r.json()).then(setCategories);
+  }, []);
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+    if (res.ok) {
+      const media = await res.json();
+      setCoverImage(media.url);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setSaving(true);
+    const res = await fetch("/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title, content, excerpt, coverImage, type, status,
+        tagIds: selectedTags, categoryIds: selectedCategories,
+      }),
+    });
+    if (res.ok) router.push("/admin/posts");
+    setSaving(false);
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">新建内容</h1>
+      <div className="space-y-4">
+        <input
+          type="text" placeholder="标题" value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-gray-200"
+        />
+        <div className="flex gap-4">
+          <select value={type} onChange={(e) => setType(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg">
+            <option value="article">文章</option>
+            <option value="link">链接</option>
+            <option value="image">图片</option>
+            <option value="video">视频</option>
+          </select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg">
+            <option value="draft">草稿</option>
+            <option value="published">发布</option>
+          </select>
+        </div>
+        <input
+          type="text" placeholder="摘要" value={excerpt}
+          onChange={(e) => setExcerpt(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-200"
+        />
+        <div>
+          <label className="block text-sm text-gray-600 mb-1">封面图</label>
+          <input type="file" accept="image/*" onChange={handleCoverUpload} />
+          {coverImage && <img src={coverImage} alt="cover" className="mt-2 h-32 object-cover rounded" />}
+        </div>
+        <div className="flex gap-4">
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">标签</label>
+            <select multiple value={selectedTags.map(String)}
+              onChange={(e) => setSelectedTags(Array.from(e.target.selectedOptions, (o) => parseInt(o.value)))}
+              className="border border-gray-300 rounded-lg px-2 py-1 min-w-[150px]">
+              {tags.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">分类</label>
+            <select multiple value={selectedCategories.map(String)}
+              onChange={(e) => setSelectedCategories(Array.from(e.target.selectedOptions, (o) => parseInt(o.value)))}
+              className="border border-gray-300 rounded-lg px-2 py-1 min-w-[150px]">
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <MarkdownEditor value={content} onChange={setContent} />
+        <button onClick={handleSubmit} disabled={saving || !title}
+          className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">
+          {saving ? "保存中..." : "保存"}
+        </button>
+      </div>
+    </div>
+  );
+}
