@@ -6,6 +6,7 @@ import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
 
 interface Tag { id: number; name: string; }
 interface Category { id: number; name: string; }
+interface ContentType { id: number; name: string; slug: string; }
 
 export default function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,6 +21,7 @@ export default function EditPostPage({ params }: { params: Promise<{ id: string 
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [contentTypes, setContentTypes] = useState<ContentType[]>([]);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +30,8 @@ export default function EditPostPage({ params }: { params: Promise<{ id: string 
       fetch(`/api/posts/${id}`).then((r) => r.json()),
       fetch("/api/tags").then((r) => r.json()),
       fetch("/api/categories").then((r) => r.json()),
-    ]).then(([post, tagsData, categoriesData]) => {
+      fetch("/api/content-types").then((r) => r.json()),
+    ]).then(([post, tagsData, categoriesData, typesData]) => {
       setTitle(post.title);
       setContent(post.content);
       setExcerpt(post.excerpt);
@@ -39,6 +42,7 @@ export default function EditPostPage({ params }: { params: Promise<{ id: string 
       setSelectedCategories(post.categories?.map((c: Category) => c.id) || []);
       setTags(tagsData);
       setCategories(categoriesData);
+      setContentTypes(typesData);
       setLoading(false);
     });
   }, [id]);
@@ -84,10 +88,9 @@ export default function EditPostPage({ params }: { params: Promise<{ id: string 
         <div className="flex gap-4">
           <select value={type} onChange={(e) => setType(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-lg">
-            <option value="article">文章</option>
-            <option value="link">链接</option>
-            <option value="image">图片</option>
-            <option value="video">视频</option>
+            {contentTypes.map((ct) => (
+              <option key={ct.id} value={ct.slug}>{ct.name}</option>
+            ))}
           </select>
           <select value={status} onChange={(e) => setStatus(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded-lg">

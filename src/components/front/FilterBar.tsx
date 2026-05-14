@@ -8,35 +8,44 @@ interface Tag {
   slug: string;
 }
 
+interface ContentType {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 interface FilterBarProps {
   tags: Tag[];
+  contentTypes: ContentType[];
   activeType?: string;
   activeTag?: string;
 }
 
-const typeFilters = [
-  { value: "", label: "全部" },
-  { value: "article", label: "文章" },
-  { value: "link", label: "链接" },
-  { value: "image", label: "图片" },
-  { value: "video", label: "视频" },
-];
-
-export function FilterBar({ tags, activeType, activeTag }: FilterBarProps) {
+export function FilterBar({ tags, contentTypes, activeType, activeTag }: FilterBarProps) {
   return (
     <div className="mb-8 space-y-3">
       <div className="flex flex-wrap gap-2">
-        {typeFilters.map((filter) => (
+        <Link
+          href="/"
+          className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
+            !activeType
+              ? "bg-brown text-cream"
+              : "bg-brown/5 text-brown-light hover:bg-brown/10"
+          }`}
+        >
+          全部
+        </Link>
+        {contentTypes.map((ct) => (
           <Link
-            key={filter.value}
-            href={filter.value ? `/?type=${filter.value}` : "/"}
+            key={ct.id}
+            href={`/?type=${ct.slug}`}
             className={`px-4 py-1.5 rounded-full text-sm transition-colors ${
-              (activeType || "") === filter.value
+              activeType === ct.slug
                 ? "bg-brown text-cream"
                 : "bg-brown/5 text-brown-light hover:bg-brown/10"
             }`}
           >
-            {filter.label}
+            {ct.name}
           </Link>
         ))}
       </div>

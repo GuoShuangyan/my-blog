@@ -33,6 +33,21 @@ async function main() {
     create: { key: "about_content", value: JSON.stringify("# About\n\nWelcome to my blog.") },
   });
 
+  const defaultTypes = [
+    { name: "文章", slug: "article" },
+    { name: "链接", slug: "link" },
+    { name: "图片", slug: "image" },
+    { name: "视频", slug: "video" },
+  ];
+
+  for (const t of defaultTypes) {
+    await prisma.contentType.upsert({
+      where: { slug: t.slug },
+      update: {},
+      create: t,
+    });
+  }
+
   console.log("Seed complete.");
 }
 

@@ -15,7 +15,7 @@ export default async function HomePage({
     where.tags = { some: { tag: { slug: params.tag } } };
   }
 
-  const [posts, settings, tags] = await Promise.all([
+  const [posts, settings, tags, contentTypes] = await Promise.all([
     prisma.post.findMany({
       where,
       include: {
@@ -26,6 +26,7 @@ export default async function HomePage({
     }),
     prisma.setting.findMany(),
     prisma.tag.findMany({ orderBy: { name: "asc" } }),
+    prisma.contentType.findMany({ orderBy: { id: "asc" } }),
   ]);
 
   const settingsMap: Record<string, string> = {};
@@ -48,6 +49,7 @@ export default async function HomePage({
       <main className="max-w-6xl mx-auto px-6 py-8">
         <FilterBar
           tags={tags}
+          contentTypes={contentTypes}
           activeType={params.type}
           activeTag={params.tag}
         />

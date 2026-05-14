@@ -89,3 +89,11 @@ model Setting {
 
   @@map("settings")
 }
+
+model ContentType {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  slug  String @unique
+
+  @@map("content_types")
+}
