@@ -13,7 +13,7 @@ export default async function TagPage({
   const tag = await prisma.tag.findUnique({ where: { slug } });
   if (!tag) notFound();
 
-  const [posts, settings] = await Promise.all([
+  const [posts, settings, contentTypes] = await Promise.all([
     prisma.post.findMany({
       where: {
         status: "published",
@@ -24,6 +24,7 @@ export default async function TagPage({
       take: 20,
     }),
     prisma.setting.findMany(),
+    prisma.contentType.findMany({ orderBy: { id: "asc" } }),
   ]);
 
   const settingsMap: Record<string, string> = {};
@@ -45,7 +46,7 @@ export default async function TagPage({
       />
       <main className="max-w-6xl mx-auto px-6 py-8">
         <h2 className="text-2xl font-bold text-brown mb-6">标签: {tag.name}</h2>
-        <MasonryGrid posts={formattedPosts} />
+        <MasonryGrid posts={formattedPosts} contentTypes={contentTypes} />
       </main>
     </div>
   );

@@ -9,6 +9,13 @@ interface Tag {
   slug: string;
 }
 
+interface ContentType {
+  id: number;
+  name: string;
+  slug: string;
+  mode: string;
+}
+
 interface Post {
   id: number;
   title: string;
@@ -23,9 +30,10 @@ interface Post {
 
 interface MasonryGridProps {
   posts: Post[];
+  contentTypes: ContentType[];
 }
 
-export function MasonryGrid({ posts: initialPosts }: MasonryGridProps) {
+export function MasonryGrid({ posts: initialPosts, contentTypes }: MasonryGridProps) {
   const [posts, setPosts] = useState(initialPosts);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialPosts.length === 20);
@@ -67,12 +75,19 @@ export function MasonryGrid({ posts: initialPosts }: MasonryGridProps) {
     return () => observer.disconnect();
   }, [loadMore]);
 
+  const modeMap: Record<string, string> = {};
+  const nameMap: Record<string, string> = {};
+  for (const ct of contentTypes) {
+    modeMap[ct.slug] = ct.mode;
+    nameMap[ct.slug] = ct.name;
+  }
+
   return (
     <>
       <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
         {posts.map((post) => (
           <div key={post.id} className="break-inside-avoid">
-            <PostCard post={post} />
+            <PostCard post={post} mode={modeMap[post.type] || "article"} typeName={nameMap[post.type] || post.type} />
           </div>
         ))}
       </div>

@@ -53,7 +53,7 @@ export default async function HomePage({
           activeType={params.type}
           activeTag={params.tag}
         />
-        <MasonryGrid posts={formattedPosts} />
+        <MasonryGrid posts={formattedPosts} contentTypes={contentTypes} />
       </main>
     </div>
   );

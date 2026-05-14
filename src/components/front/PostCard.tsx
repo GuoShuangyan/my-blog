@@ -20,6 +20,8 @@ interface PostCardProps {
     tags: Tag[];
     createdAt: string;
   };
+  mode: string;
+  typeName: string;
 }
 
 function getYouTubeThumbnail(url: string): string | null {
@@ -32,12 +34,17 @@ function isLocalVideo(url: string): boolean {
   return url.startsWith("/api/uploads/") || url.startsWith("/uploads/") || url.match(/\.(mp4|webm|ogg|mov)$/i) !== null;
 }
 
-export function PostCard({ post }: PostCardProps) {
-  const videoThumbnail = post.type === "video" && !post.coverImage && post.content
+export function PostCard({ post, mode, typeName }: PostCardProps) {
+  const isVideoMode = mode === "video";
+  const isImageMode = mode === "image";
+
+  const videoThumbnail = isVideoMode && !post.coverImage && post.content
     ? getYouTubeThumbnail(post.content)
     : null;
 
-  const showLocalVideo = post.type === "video" && !post.coverImage && !videoThumbnail && post.content && isLocalVideo(post.content);
+  const showLocalVideo = isVideoMode && !post.coverImage && !videoThumbnail && post.content && isLocalVideo(post.content);
+
+  const showImageContent = isImageMode && !post.coverImage && post.content;
 
   return (
     <Link href={`/posts/${post.slug}`} className="block group">
@@ -49,7 +56,7 @@ export function PostCard({ post }: PostCardProps) {
               alt={post.title}
               className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
             />
-            {post.type === "video" && (
+            {isVideoMode && (
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-12 h-12 bg-black/50 rounded-full flex items-center justify-center">
                   <span className="text-white text-lg ml-1">▶</span>
@@ -87,15 +94,19 @@ export function PostCard({ post }: PostCardProps) {
             </div>
           </div>
         )}
+        {showImageContent && (
+          <div className="overflow-hidden">
+            <img
+              src={post.content}
+              alt={post.title}
+              className="w-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+        )}
         <div className="p-4">
           <div className="flex items-center gap-2 mb-2">
-            <span className={`text-xs px-2 py-0.5 rounded-full ${
-              post.type === "article" ? "bg-blue-50 text-blue-600" :
-              post.type === "link" ? "bg-green-50 text-green-600" :
-              post.type === "image" ? "bg-purple-50 text-purple-600" :
-              "bg-red-50 text-red-600"
-            }`}>
-              {post.type}
+            <span className="text-xs px-2 py-0.5 rounded-full bg-brown/5 text-brown-light">
+              {typeName}
             </span>
             <time className="text-xs text-brown-light">
               {new Date(post.createdAt).toLocaleDateString("zh-CN")}
