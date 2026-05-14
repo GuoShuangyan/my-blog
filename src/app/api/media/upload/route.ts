@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       originalName: file.name,
       mimeType: file.type,
       size: file.size,
-      url: `/uploads/${filename}`,
+      url: `/api/uploads/${filename}`,
     },
   });
 

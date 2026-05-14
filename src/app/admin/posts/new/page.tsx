@@ -14,7 +14,7 @@ export default function NewPostPage() {
   const [excerpt, setExcerpt] = useState("");
   const [coverImage, setCoverImage] = useState("");
   const [type, setType] = useState("article");
-  const [status, setStatus] = useState("draft");
+  const [status, setStatus] = useState("published");
   const [selectedTags, setSelectedTags] = useState<number[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [tags, setTags] = useState<Tag[]>([]);
@@ -38,13 +38,14 @@ export default function NewPostPage() {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (publishStatus?: string) => {
     setSaving(true);
     const res = await fetch("/api/posts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title, content, excerpt, coverImage, type, status,
+        title, content, excerpt, coverImage, type,
+        status: publishStatus || status,
         tagIds: selectedTags, categoryIds: selectedCategories,
       }),
     });
@@ -104,10 +105,16 @@ export default function NewPostPage() {
           </div>
         </div>
         <MarkdownEditor value={content} onChange={setContent} />
-        <button onClick={handleSubmit} disabled={saving || !title}
-          className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">
-          {saving ? "保存中..." : "保存"}
-        </button>
+        <div className="flex gap-3">
+          <button onClick={() => handleSubmit("published")} disabled={saving || !title}
+            className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">
+            {saving ? "保存中..." : "发布"}
+          </button>
+          <button onClick={() => handleSubmit("draft")} disabled={saving || !title}
+            className="px-6 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+            存为草稿
+          </button>
+        </div>
       </div>
     </div>
   );
