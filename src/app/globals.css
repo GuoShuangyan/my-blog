@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #fef9ef;
+  --color-brown: #5d4e37;
+  --color-brown-light: #8b7355;
+  --color-brown-dark: #3d3225;
+  --color-gold: #c9a96e;
+  --font-serif: "Noto Serif SC", Georgia, serif;
+  --font-sans: "Noto Sans SC", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-brown);
+    font-family: var(--font-serif);
+  }
+}
+
