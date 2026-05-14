@@ -94,6 +94,7 @@ model ContentType {
   id    Int    @id @default(autoincrement())
   name  String @unique
   slug  String @unique
+  mode  String @default("article") // article, video, image
 
   @@map("content_types")
 }

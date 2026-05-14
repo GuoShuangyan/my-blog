@@ -6,7 +6,7 @@ import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
 
 interface Tag { id: number; name: string; }
 interface Category { id: number; name: string; }
-interface ContentType { id: number; name: string; slug: string; }
+interface ContentType { id: number; name: string; slug: string; mode: string; }
 
 export default function NewPostPage() {
   const router = useRouter();
@@ -106,38 +106,61 @@ export default function NewPostPage() {
             </select>
           </div>
         </div>
-        {type === "video" ? (
-          <div className="space-y-3">
-            <div>
-              <label className="block text-sm text-gray-600 mb-1">视频来源</label>
-              <input
-                type="text" placeholder="粘贴视频链接（YouTube、Bilibili）或从媒体库选择已上传的视频"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-200"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-600 mb-1">或上传本地视频</label>
-              <input type="file" accept="video/*" onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const formData = new FormData();
-                formData.append("file", file);
-                const res = await fetch("/api/media/upload", { method: "POST", body: formData });
-                if (res.ok) {
-                  const media = await res.json();
-                  setContent(media.url);
-                }
-              }} />
-            </div>
-            {content && (
-              <p className="text-sm text-gray-500">当前视频: {content}</p>
-            )}
-          </div>
-        ) : (
-          <MarkdownEditor value={content} onChange={setContent} />
-        )}
+        {(() => {
+          const currentMode = contentTypes.find((ct) => ct.slug === type)?.mode || "article";
+          if (currentMode === "video") {
+            return (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm text-gray-600 mb-1">视频来源</label>
+                  <input
+                    type="text" placeholder="粘贴视频链接（YouTube、Bilibili）或从媒体库选择已上传的视频"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-200"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-gray-600 mb-1">或上传本地视频</label>
+                  <input type="file" accept="video/*" onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+                    if (res.ok) {
+                      const media = await res.json();
+                      setContent(media.url);
+                    }
+                  }} />
+                </div>
+                {content && <p className="text-sm text-gray-500">当前视频: {content}</p>}
+              </div>
+            );
+          }
+          if (currentMode === "image") {
+            return (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-sm text-gray-600 mb-1">上传图片</label>
+                  <input type="file" accept="image/*" onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    const res = await fetch("/api/media/upload", { method: "POST", body: formData });
+                    if (res.ok) {
+                      const media = await res.json();
+                      setContent(media.url);
+                    }
+                  }} />
+                </div>
+                {content && <img src={content} alt="preview" className="max-h-64 rounded-lg" />}
+              </div>
+            );
+          }
+          return <MarkdownEditor value={content} onChange={setContent} />;
+        })()}
         <div className="flex gap-3">
           <button onClick={() => handleSubmit("published")} disabled={saving || !title}
             className="px-6 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50">

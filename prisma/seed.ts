@@ -34,16 +34,16 @@ async function main() {
   });
 
   const defaultTypes = [
-    { name: "文章", slug: "article" },
-    { name: "链接", slug: "link" },
-    { name: "图片", slug: "image" },
-    { name: "视频", slug: "video" },
+    { name: "文章", slug: "article", mode: "article" },
+    { name: "链接", slug: "link", mode: "article" },
+    { name: "图片", slug: "image", mode: "image" },
+    { name: "视频", slug: "video", mode: "video" },
   ];
 
   for (const t of defaultTypes) {
     await prisma.contentType.upsert({
       where: { slug: t.slug },
-      update: {},
+      update: { mode: t.mode },
       create: t,
     });
   }

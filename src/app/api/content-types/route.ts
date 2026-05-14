@@ -17,12 +17,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { name } = await request.json();
+  const { name, mode } = await request.json();
   if (!name) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
   }
 
   const slug = generateSlug(name);
-  const contentType = await prisma.contentType.create({ data: { name, slug } });
+  const contentType = await prisma.contentType.create({
+    data: { name, slug, mode: mode || "article" },
+  });
   return NextResponse.json(contentType, { status: 201 });
 }

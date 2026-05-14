@@ -12,7 +12,7 @@ export default async function PostPage({
 }) {
   const { slug } = await params;
 
-  const [post, settings] = await Promise.all([
+  const [post, settings, contentTypes] = await Promise.all([
     prisma.post.findUnique({
       where: { slug },
       include: {
@@ -21,6 +21,7 @@ export default async function PostPage({
       },
     }),
     prisma.setting.findMany(),
+    prisma.contentType.findMany(),
   ]);
 
   if (!post || post.status !== "published") notFound();
@@ -29,6 +30,8 @@ export default async function PostPage({
   for (const s of settings) {
     settingsMap[s.key] = JSON.parse(s.value);
   }
+
+  const contentMode = contentTypes.find((ct) => ct.slug === post.type)?.mode || "article";
 
   return (
     <div className="min-h-screen bg-cream">
@@ -62,8 +65,10 @@ export default async function PostPage({
               </div>
             )}
           </div>
-          {post.type === "video" && post.content ? (
+          {contentMode === "video" && post.content ? (
             <VideoPlayer url={post.content} />
+          ) : contentMode === "image" && post.content ? (
+            <img src={post.content} alt={post.title} className="w-full rounded-lg" />
           ) : (
             <MarkdownContent content={post.content} />
           )}
