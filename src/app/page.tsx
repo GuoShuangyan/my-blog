@@ -3,6 +3,8 @@ import { Header } from "@/components/front/Header";
 import { MasonryGrid } from "@/components/front/MasonryGrid";
 import { FilterBar } from "@/components/front/FilterBar";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage({
   searchParams,
 }: {

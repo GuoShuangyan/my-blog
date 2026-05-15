@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { Header } from "@/components/front/Header";
 import { MasonryGrid } from "@/components/front/MasonryGrid";
 
+export const dynamic = "force-dynamic";
+
 export default async function CategoryPage({
   params,
 }: {

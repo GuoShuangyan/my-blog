@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { Header } from "@/components/front/Header";
 import { MarkdownContent } from "@/components/front/MarkdownContent";
 
+export const dynamic = "force-dynamic";
+
 export default async function AboutPage() {
   const settings = await prisma.setting.findMany();
   const settingsMap: Record<string, string> = {};

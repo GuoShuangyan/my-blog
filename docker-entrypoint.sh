@@ -1,12 +1,10 @@
 #!/bin/sh
 
-cd /app
-
-# Run migrations
-npx prisma migrate deploy --schema=./prisma/schema.prisma
-
-# Seed on first run (creates admin user and default settings)
-npx tsx prisma/seed.ts 2>/dev/null || true
+# Copy default database if first run
+if [ ! -f /app/data/blog.db ]; then
+  cp /app/default.db /app/data/blog.db
+  echo "Database initialized."
+fi
 
 # Start the app
 exec node server.js

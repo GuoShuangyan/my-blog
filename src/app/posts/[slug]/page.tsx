@@ -5,6 +5,8 @@ import { Header } from "@/components/front/Header";
 import { MarkdownContent } from "@/components/front/MarkdownContent";
 import { VideoPlayer } from "@/components/front/VideoPlayer";
 
+export const dynamic = "force-dynamic";
+
 export default async function PostPage({
   params,
 }: {
